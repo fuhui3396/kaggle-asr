@@ -1,0 +1,33 @@
+# Run area: staging audio, pulled output, archives
+data/
+out/
+out_*/
+
+# Subtitles produced during local runs
+*.lrc
+
+# Per-user kernel metadata created by `push` (keep the example)
+kernel-metadata.json
+
+# Logs
+*.log
+_klog.txt
+
+# Credentials - never commit these
+credentials.json
+kaggle.json
+.env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+desktop.ini
