@@ -127,8 +127,14 @@ Set these in the notebook (an `os.environ` cell or the defaults in section 3):
 
 `task=translate` on a transcription model produces **English**, not Chinese. The
 notebook also accepts `LANGUAGE` (default `ja`), `REPO_REF` (default `v1.10`),
-`BEAM_SIZE` (5), `COND_PREV` (1), `COMPUTE_TYPE` (`int8_float16`), and
-`LRC_SUFFIX` (`.lrc`).
+`BEAM_SIZE` (5), `COND_PREV` (1), `COMPUTE_TYPE` (`int8_float16`),
+`LRC_SUFFIX` (`.lrc`), `SPLIT_LONG_SEGMENTS` (1), `SPLIT_MAX_CHARS` (28), and
+`SPLIT_MAX_DURATION_MS` (6000).
+
+The notebook also patches `infer.py` after cloning: with word timestamps enabled
+it splits long Whisper segments at punctuation into separate LRC lines (default
+max 28 Japanese characters / 6 s per line), instead of writing one 100+ character
+line for a 20–30 s segment. Set `SPLIT_LONG_SEGMENTS=0` to disable it.
 
 ## Hard rules
 

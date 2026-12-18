@@ -10,7 +10,8 @@
 
 notebook 直接跑上游
 [TransWithAI/Faster-Whisper-TransWithAI-ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice)
-源码，只在 clone 后给 `generation_config.json5` 打一个解码参数补丁。
+源码，只在 clone 后做两处小补丁：给 `generation_config.json5` 打解码参数补丁，
+并给 `infer.py` 打词级时间戳拆句补丁。
 
 ## 流程
 
@@ -99,11 +100,23 @@ python scripts/prep_audio.py --relocate out "/path/to/ep01"
 
 notebook 其他参数：`LANGUAGE`（默认 `ja`）、`REPO_REF`（`v1.10`）、
 `BEAM_SIZE`（5）、`COND_PREV`（1）、`COMPUTE_TYPE`（`int8_float16`）、
-`LRC_SUFFIX`（`.lrc`，可设 `.ja.lrc` 保留语种标记）。
+`LRC_SUFFIX`（`.lrc`，可设 `.ja.lrc` 保留语种标记）、`SPLIT_LONG_SEGMENTS`（1）、
+`SPLIT_MAX_CHARS`（28）、`SPLIT_MAX_DURATION_MS`（6000）。
 
 为什么锁 `v1.10`：v1.9 起上游默认 `beam_size=1` + 关上下文（贪心解码），
 v1.10 又加了 30 秒智能 VAD 切分；v1.8 切分太粗（>20 秒长条翻倍）对齐更差。
 notebook 保留 v1.10 的细切分，再用 config 补丁把 beam/上下文调回 5 / True。
+
+### 超长字幕行拆句
+
+Whisper 的 `smart_split_with_vad` 按最多 30 秒切块，连续说话没有 VAD 停顿时
+常常整段变成一个 20–30 秒的 segment；写成一条 LRC 就是 100 多字、在屏幕上挂
+半分钟。notebook 同时给 `infer.py` 打补丁：开启 `word_timestamps=True`，按标点
+把长段拆成多条 LRC——句末标点（`。！？…`）必切，仍超过 `SPLIT_MAX_CHARS`
+（默认 28 字）或 `SPLIT_MAX_DURATION_MS`（默认 6000 ms）时再按逗号或词边界切；
+时间戳取词级起止时间，每句从实际开口时间开始显示。设 `SPLIT_LONG_SEGMENTS=0`
+可恢复上游「一段一行」的行为。每行末尾仍保留空的清屏时间戳，静音期播放器可以
+及时隐藏字幕。
 
 ## 批量处理多部作品
 

@@ -23,6 +23,7 @@ usually appear. Every item includes the symptom, the real cause and the fix.
 | 14 | `QUEUED` for 40+ minutes | Free T4 pool congestion, not a configuration or quota problem. The same kernel can start in 8 minutes or 60. Do not delete and re-push repeatedly; that only resets the queue position. |
 | 15 | `AssertionError` that CUDA 12 libraries are still missing | Newer images ship `torch 2.11+cu130` and no system `libcublas.so.12`. A `ctypes.CDLL("libcublas.so.12")` check fails although pip installed the library under `dist-packages/nvidia/*/lib`. Check for the file with `glob` and prepend those folders to `LD_LIBRARY_PATH`. |
 | 16 | `Authentication required to call the Kaggle API` while `datasets list` still works | The `access_token` in `~/.kaggle/credentials.json` was revoked server-side but its expiration date has not passed, so the CLI does not refresh it. Force a refresh once (it saves the file), then retry. Do not `auth login` again first. |
+| 17 | A subtitle line is 100+ characters long and stays on screen for 20–30 s | Whisper's 30 s smart-split chunk with continuous speech becomes one segment. The notebook patches `infer.py` to use `word_timestamps=True` and split segments at punctuation (`split_long_segments`, default `max_chars=28`, `max_duration_ms=6000`). Disable with `SPLIT_LONG_SEGMENTS=0`. |
 
 ## T4 × 2 is two GPUs
 

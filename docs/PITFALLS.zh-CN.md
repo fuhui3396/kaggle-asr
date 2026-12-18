@@ -22,6 +22,7 @@
 | 14 | `QUEUED` 四十多分钟不动 | 免费 T4 池拥堵，不是配置或配额问题。同一个 kernel 可能 8 分钟起跑，也可能 60 分钟。别反复删推，删推只是重置排队位置。 |
 | 15 | `AssertionError`：CUDA 12 运行库还是没到位 | 新镜像带 `torch 2.11+cu130`，系统里没有 `libcublas.so.12`。`ctypes.CDLL("libcublas.so.12")` 判不到，但 pip 可能把库装在 `dist-packages/nvidia/*/lib`。改用 `glob` 判文件存在，并把这些目录塞进 `LD_LIBRARY_PATH`。 |
 | 16 | `Authentication required to call the Kaggle API`，但 `datasets list` 还能用 | `~/.kaggle/credentials.json` 里的 `access_token` 已被服务端作废，而 `access_token_expiration` 还没到点，CLI 不会自动刷新。强制刷一次（会写盘）再重试；别急着重新 `auth login`。 |
+| 17 | 字幕一行 100 多字，在屏幕上挂 20–30 秒 | Whisper 的 30 秒智能切块遇到连续语音会整段输出成一个 segment。notebook 给 `infer.py` 打补丁，开启 `word_timestamps=True` 并按标点拆句（`split_long_segments`，默认 `max_chars=28`、`max_duration_ms=6000`）。设 `SPLIT_LONG_SEGMENTS=0` 可关闭。 |
 
 ## T4 × 2 就是两张 GPU
 

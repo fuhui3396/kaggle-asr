@@ -11,7 +11,8 @@ skips tracks that already have output. Measured throughput is **5.6–6.7× real
 
 The kernel runs the upstream
 [TransWithAI/Faster-Whisper-TransWithAI-ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice)
-source as-is, with one patch to its `generation_config.json5` for better decoding.
+source as-is, with two small post-clone patches: decoding parameters in
+`generation_config.json5`, and word-timestamp sentence splitting in `infer.py`.
 
 ## How it works
 
@@ -124,11 +125,28 @@ notebook works with any model that ships CTranslate2 weights and the upstream
 | `COMPUTE_TYPE` | `int8_float16` | CTranslate2 compute type (`float16` on A100/H100) |
 | `TASK` | `transcribe` | `transcribe` or `translate` |
 | `LRC_SUFFIX` | `.lrc` | e.g. `.ja.lrc` to keep a language marker in the name |
+| `SPLIT_LONG_SEGMENTS` | `1` | Split long Whisper segments at punctuation using word timestamps |
+| `SPLIT_MAX_CHARS` | `28` | Max characters per split segment (Japanese source text) |
+| `SPLIT_MAX_DURATION_MS` | `6000` | Max duration per split segment (milliseconds) |
 
 Why pin `v1.10`: from v1.9 upstream defaults to `beam_size=1` and no previous
 context (greedy decoding), while v1.10 adds a 30 s smart VAD split. v1.8 splits
 too coarsely (>20 s segments double) and aligns worse. The notebook keeps the
 fine split and patches the decoding parameters back to beam 5 + context.
+
+### Long subtitle lines
+
+Whisper's `smart_split_with_vad` chunks audio up to 30 seconds, and continuous
+speech with no VAD pause often becomes one 20–30 s segment. Written as a single
+LRC line, that can be 100+ characters and stay on screen for half a minute.
+The notebook also patches `infer.py` to enable `word_timestamps=True` and split
+each segment into separate LRC lines: sentence-ending punctuation always splits,
+and pieces longer than `SPLIT_MAX_CHARS` (default 28) or
+`SPLIT_MAX_DURATION_MS` (default 6000 ms) split at commas or word boundaries.
+Timestamps come from the word timings, so each line starts when its words are
+spoken. Set `SPLIT_LONG_SEGMENTS=0` to restore the upstream one-line-per-segment
+behaviour. Each line keeps an empty clear-marker timestamp at its end, so players
+can hide the subtitle during silence.
 
 ## Repository layout
 

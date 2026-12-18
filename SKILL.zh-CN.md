@@ -123,7 +123,12 @@ python scripts/prep_audio.py --relocate out <source-folder>
 
 注意：转录模型上的 `task=translate` 出的是**英文**，不是中文。notebook 还接受
 `LANGUAGE`（默认 `ja`）、`REPO_REF`（默认 `v1.10`）、`BEAM_SIZE`（5）、`COND_PREV`（1）、
-`COMPUTE_TYPE`（`int8_float16`）、`LRC_SUFFIX`（`.lrc`）。
+`COMPUTE_TYPE`（`int8_float16`）、`LRC_SUFFIX`（`.lrc`）、`SPLIT_LONG_SEGMENTS`（1）、
+`SPLIT_MAX_CHARS`（28）、`SPLIT_MAX_DURATION_MS`（6000）。
+
+notebook 在 clone 后还会给 `infer.py` 打补丁：开启词级时间戳，按标点把 Whisper 的
+长 segment 拆成多条 LRC（默认每行最多 28 个日文字符 / 6 秒），避免 20–30 秒的连续
+语音写成一条 100 多字的长行。设 `SPLIT_LONG_SEGMENTS=0` 可关闭。
 
 ## 硬约束
 
